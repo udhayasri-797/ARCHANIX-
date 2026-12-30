@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ENERWISE – Smart Campus Electricity Monitoring</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><span>⚡</span> ENERWISE</div>
+  <nav>
+    <a href="#dashboard">▦ Dashboard</a>
+    <a href="#add">＋ Add reading</a>
+    <a href="#buildings">🏢 Buildings</a>
+    <a href="#analytics">📈 Analytics</a>
+    <a href="#history">🕘 History</a>
+    <a href="#insights">💡 Wastage </a>
+    <a href="#reports">📄 Reports</a>
+    <a href="#settings">⚙ Settings</a>
+  </nav>
+  <p>Readings are typed in by users. No physical meters are connected.</p>
+</aside>
+<main>
+  <header>
+    <button id="menu" aria-label="Open menu">☰</button>
+    <h1 id="title">Dashboard</h1>
+    <span id="demo" class="tag">Includes demonstration data</span>
+  </header>
+
+  <section id="dashboard">
+    <div class="cards" id="stats"></div>
+    <div class="panel"><h2>Consumption, last 14 days (kWh)</h2><div class="chart"><canvas id="cDash"></canvas></div></div>
+    <h2>Energy-saving insights</h2><div id="dtips"></div>
+    <div class="panel"><h2>Building statistics, last 30 days</h2><div class="scroll" id="dstats"></div></div>
+    <div class="panel"><h2>Recent readings</h2><div class="scroll" id="recent"></div></div>
+  </section>
+
+  <section id="add">
+    <form id="form" class="panel" novalidate>
+      <label>Building name<select id="fB"></select></label>
+      <label>Reading date<input id="fD" type="date"></label>
+      <label>Previous meter reading (kWh)<input id="fP" type="number" min="0" step="any"></label>
+      <label>Current meter reading (kWh)<input id="fC" type="number" min="0" step="any"></label>
+      <output id="calc">Consumption: –</output>
+      <p id="error" role="alert"></p>
+      <button class="btn">Save reading</button>
+    </form>
+  </section>
+
+  <section id="buildings">
+    <form id="bform" class="panel filters" novalidate><input id="bName" placeholder="Building name" aria-label="Building name" maxlength="40"><input id="bInfo" placeholder="Details, e.g. 12 classrooms" aria-label="Details"><button class="btn" id="bSave">Add building</button><button type="reset" class="btn alt" id="bCancel">Cancel</button></form>
+    <div class="cards" id="blist"></div>
+    <div class="panel" id="detail"></div>
+    <div class="panel"><h2>Building comparison, last 30 days</h2><div class="chart"><canvas id="cComp"></canvas></div></div>
+  </section>
+
+  <section id="analytics">
+    <div class="panel filters"><label>From<input id="aFrom" type="date"></label><label>To<input id="aTo" type="date"></label></div>
+    <div class="panel"><h2>Daily consumption</h2><div class="chart"><canvas id="cDay"></canvas></div></div>
+    <div class="panel"><h2>Weekly consumption (week starting)</h2><div class="chart"><canvas id="cWeek"></canvas></div></div>
+    <div class="panel"><h2>Monthly consumption</h2><div class="chart"><canvas id="cMonth"></canvas></div></div>
+    <div class="panel"><h2>Building comparison</h2><div class="chart"><canvas id="cShare"></canvas></div></div>
+  </section>
+
+  <section id="history">
+    <div class="panel">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search building or date" aria-label="Search">
+        <select id="sB" aria-label="Building"></select>
+        <label>From<input id="from" type="date"></label>
+        <label>To<input id="to" type="date"></label>
+        <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="high">Highest units</option><option value="low">Lowest units</option><option value="name">Building A–Z</option></select>
+        <button type="button" class="btn alt" id="clear">Clear filters</button>
+      </div>
+      <div class="scroll tall" id="table"></div>
+    </div>
+  </section>
+
+  <section id="insights">
+    <div id="tips"></div>
+  </section>
+
+  <section id="reports">
+    <div class="panel filters"><label>From<input id="rFrom" type="date"></label><label>To<input id="rTo" type="date"></label><button class="btn" id="csv">Export CSV</button></div>
+    <div class="panel"><h2>Building-wise report</h2><div class="scroll" id="rB"></div></div>
+    <div class="panel"><h2>Monthly summary</h2><div class="scroll" id="rM"></div></div>
+  </section>
+
+  <section id="settings">
+    <form id="sform" class="panel">
+      <h2>Alert thresholds and preferences</h2>
+      <label>High building: % above average<input id="high" type="number" min="1" required></label>
+      <label>Unusual reading: % above that building's previous 7 readings<input id="spike" type="number" min="1" required></label>
+      <label>Alert if one reading exceeds (kWh, 0 = off)<input id="limit" type="number" min="0" required></label>
+      <label><input id="motion" type="checkbox"> Animations</label>
+      <button class="btn">Save settings</button>
+    </form>
+    <div class="panel"><h2>Building information</h2><a class="btn" href="#buildings">Manage buildings</a></div>
+    <div class="panel"><h2>Demonstration data</h2>
+      <button class="btn alt" id="sample">Restore sample data</button>
+      <button class="btn danger" id="wipe">Delete all readings</button>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/script.js"></script>
+<script src="switchoff.js"></script>
+</body>
+</html>
