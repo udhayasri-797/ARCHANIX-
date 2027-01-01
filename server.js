@@ -1,8 +1,18 @@
-const express = require("express"), cors = require("cors"), crypto = require("crypto");
+const express = require("express"), cors = require("cors"), crypto = require("crypto"), path = require("path"), os = require("os");
 const db = require("./database");
 const app = express(), sessions = new Map();
-app.use(cors({ origin: ["http://127.0.0.1:5500", "http://localhost:5500"] }));
+// Allow the bundled UI, VS Code Live Server (5500) and other local/LAN dev origins.
+const localOrigin = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+app.use(cors({ origin: (origin, cb) => {
+  if (!origin || origin === "null" || localOrigin.test(origin)) return cb(null, true);
+  return cb(new Error("Origin not allowed by CORS"));
+} }));
 app.use(express.json({ limit: "100kb" }));
+app.get("/manifest.webmanifest", (req, res) => res.type("application/manifest+json").sendFile(path.join(__dirname, "enerwise/manifest.webmanifest")));
+app.get("/sw.js", (req, res) => res.set("Cache-Control", "no-cache").sendFile(path.join(__dirname, "enerwise/sw.js")));
+app.use(express.static(path.join(__dirname, "enerwise")));
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.get("/login", (req, res) => res.sendFile(path.join(__dirname, "enerwise/login.html")));
 
 class Bad extends Error { constructor(msg, code = 400) { super(msg); this.code = code; } }
 const route = fn => (req, res, next) => { try { res.json(fn(req) ?? { ok: true }); } catch (e) { next(e); } };
@@ -14,6 +24,7 @@ const buildingId = name => { const b = db.prepare("SELECT id FROM buildings WHER
 
 // Authentication
 const hash = (password, salt) => crypto.scryptSync(password, salt, 64);
+app.get("/api/auth/setup", route(() => ({ needsSetup: !db.prepare("SELECT 1 FROM users").get() })));
 app.post("/api/auth/login", route(req => {
   const email = text(req.body.email, "Email", 100).toLowerCase(), password = text(req.body.password, "Password", 200);
   if (!db.prepare("SELECT 1 FROM users").get()) { // the first sign-in creates the administrator
@@ -23,16 +34,22 @@ app.post("/api/auth/login", route(req => {
   }
   const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
   const [salt, key] = user ? user.password_hash.split(":") : [];
-  if (!user || !crypto.timingSafeEqual(Buffer.from(key, "hex"), hash(password, salt))) throw new Bad("Wrong email or password.", 401);
+  const expected = user && key && /^[0-9a-f]{128}$/i.test(key) ? Buffer.from(key, "hex") : null;
+  if (!expected || !crypto.timingSafeEqual(expected, hash(password, salt))) throw new Bad("Wrong email or password.", 401);
   const token = crypto.randomBytes(32).toString("hex");
   sessions.set(token, Date.now() + 8 * 3600e3);
   return { token };
 }));
 app.use("/api", (req, res, next) => {
+  if (sessions.size > 100) for (const [k, v] of sessions) if (v <= Date.now()) sessions.delete(k);
   const token = (req.headers.authorization || "").replace("Bearer ", "");
   if (sessions.get(token) > Date.now()) return next();
   res.status(401).json({ error: "Please sign in." });
 });
+app.post("/api/auth/logout", route(req => {
+  sessions.delete((req.headers.authorization || "").replace("Bearer ", ""));
+  return { ok: true };
+}));
 
 // Buildings
 app.get("/api/buildings", route(() => db.prepare("SELECT id, name, info FROM buildings ORDER BY id").all()));
@@ -84,10 +101,11 @@ crud("/api/readings", "electricity_readings", reading);
 crud("/api/room-checks", "room_checks", roomCheck);
 
 // Energy settings
-app.get("/api/settings", route(() => db.prepare("SELECT light, fan, tariff, updated_at FROM energy_settings").get()));
+app.get("/api/settings", route(() => db.prepare("SELECT light, fan, tariff, co2, updated_at FROM energy_settings").get()));
 app.put("/api/settings", route(req => {
-  const { light, fan, tariff } = req.body;
-  db.prepare("UPDATE energy_settings SET light = ?, fan = ?, tariff = ?, updated_at = CURRENT_TIMESTAMP").run(num(light, "Light wattage", 0.01), num(fan, "Fan wattage", 0.01), num(tariff, "Tariff", 0.01));
+  const { light, fan, tariff, co2 = 0.71 } = req.body;
+  db.prepare("UPDATE energy_settings SET light = ?, fan = ?, tariff = ?, co2 = ?, updated_at = CURRENT_TIMESTAMP")
+    .run(num(light, "Light wattage", 0.01), num(fan, "Fan wattage", 0.01), num(tariff, "Tariff", 0.01), num(co2, "CO2 factor", 0));
 }));
 
 app.use((err, req, res, next) => {
@@ -95,4 +113,8 @@ app.use((err, req, res, next) => {
   if (code === 500) console.error(err);
   res.status(code).json({ error: err instanceof Bad ? err.message : code === 409 ? "That record already exists." : "Request failed." });
 });
-app.listen(3000, "127.0.0.1", () => console.log("ENERWISE API on http://127.0.0.1:3000"));
+app.listen(3000, process.env.HOST || "0.0.0.0", () => {
+  console.log("ENERWISE API on http://127.0.0.1:3000");
+  for (const list of Object.values(os.networkInterfaces())) for (const n of list || [])
+    if (n.family === "IPv4" && !n.internal) console.log("LAN / mobile: http://" + n.address + ":3000");
+});

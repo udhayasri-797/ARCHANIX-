@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <style>
+    .flow{animation:energy 14s linear infinite}
+    .flow.slow{animation-duration:22s;animation-direction:reverse}
+    .rays{animation:spin 90s linear infinite;transform-origin:1120px 540px}
+    .ember{animation:rise 16s ease-in-out infinite}
+    .ember.b{animation-duration:21s;animation-delay:-7s}
+    .ember.c{animation-duration:19s;animation-delay:-13s}
+    @keyframes energy{to{stroke-dashoffset:-1780}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes rise{0%{transform:translate(0,0);opacity:0}15%{opacity:.7}55%{transform:translate(35px,-95px)}88%{opacity:.45}100%{transform:translate(60px,-180px);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.flow,.rays,.ember{animation:none}}
+  </style>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#060f22"/><stop offset="0.42" stop-color="#10274a"/>
+      <stop offset="0.72" stop-color="#5a2f3e"/><stop offset="1" stop-color="#c46a3c"/>
+    </linearGradient>
+    <radialGradient id="sunGlow"><stop offset="0" stop-color="#ffc46b" stop-opacity="0.58"/><stop offset="0.5" stop-color="#f59e0b" stop-opacity="0.22"/><stop offset="1" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe28a"/><stop offset="0.55" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1e38"/><stop offset="1" stop-color="#040a16"/></linearGradient>
+    <linearGradient id="hills" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b4166"/><stop offset="1" stop-color="#132744"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="circuit" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M0 40H30L40 30H80 M40 40V80 M0 0V20L20 40" fill="none" stroke="#7dd3fc" stroke-opacity="0.06" stroke-width="1"/>
+      <circle cx="40" cy="30" r="2" fill="#fbbf24" fill-opacity="0.14"/>
+    </pattern>
+    <pattern id="lotus" width="120" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 60 Q30 12 60 60 Q90 12 120 60 M30 60 Q60 30 90 60" fill="none" stroke="#fbbf24" stroke-opacity="0.08" stroke-width="1.2"/>
+      <path d="M60 60 Q60 36 72 28 M60 60 Q60 36 48 28" fill="none" stroke="#34d399" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#circuit)"/>
+  <circle cx="1120" cy="540" r="360" fill="url(#sunGlow)"/>
+  <!-- Warm rising sun over the campus -->
+  <g class="rays" stroke="#ffd28a" stroke-opacity="0.07" stroke-width="3">
+    <path d="M1120 540 L1120 100 M1120 540 L1470 240 M1120 540 L1600 540 M1120 540 L1470 840 M1120 540 L760 840 M1120 540 L640 540 M1120 540 L760 240"/>
+  </g>
+  <circle cx="1120" cy="540" r="145" fill="url(#sun)" opacity="0.9"/>
+  <circle cx="1120" cy="540" r="162" fill="none" stroke="#ffcf6b" stroke-opacity="0.25" stroke-width="2"/>
+  <g stroke="#ffd28a" stroke-opacity="0.1" stroke-width="2">
+    <path d="M0 300H1600M0 380H1600M0 460H1600M0 540H1600"/>
+  </g>
+  <!-- Distant hills on the campus outskirts -->
+  <path d="M520 690 Q640 560 760 625 Q850 510 960 610 Q1080 545 1200 690 Z" fill="url(#hills)" opacity="0.62"/>
+  <path d="M980 690 Q1120 575 1260 640 Q1400 550 1600 690 Z" fill="url(#hills)" opacity="0.45"/>
+  <!-- Indian college campus skyline: academic blocks, domes, clock tower and library -->
+  <g fill="#0a1b33" opacity="0.95">
+    <path d="M0 900V690V610H70V570H120V630H170V540H230V660H290V590H350V650H410V520H460V640H520V580H580V660H640V540H700V650H760V600H820V670H880V560H940V650H1000V610H1060V670H1120V580H1180V640H1240V520H1290V650H1350V590H1410V660H1470V560H1530V640H1600V900H0Z"/>
+    <!-- Central admin dome and chhatri -->
+    <path d="M770 600 Q800 520 830 600 Z"/>
+    <path d="M788 540 Q800 500 812 540 Z"/>
+    <path d="M798 500V480H802V500"/>
+    <rect x="756" y="600" width="88" height="12"/>
+    <!-- University clock tower -->
+    <path d="M410 520V420H460V520Z"/>
+    <path d="M404 420H466V410H404Z"/>
+    <path d="M418 410 Q435 370 452 410 Z"/>
+    <path d="M435 370V350"/>
+    <!-- Library stepped dome -->
+    <path d="M1240 520V460H1290V520Z"/>
+    <path d="M1248 460 Q1265 420 1282 460 Z"/>
+    <path d="M1260 420V402"/>
+    <!-- Hostel water tank and rooftop chhatris -->
+    <path d="M1470 560V500H1530V560Z"/>
+    <rect x="1480" y="475" width="40" height="25" rx="3"/>
+    <path d="M1478 475 Q1500 450 1522 475 Z"/>
+    <!-- Campus entrance arch -->
+    <path d="M170 660V615H230V660Z"/>
+    <path d="M178 615 Q200 585 222 615 Z"/>
+    <rect x="196" y="630" width="8" height="30"/>
+    <!-- Colonnade pillars -->
+    <g fill="#0a1b33">
+      <rect x="420" y="545" width="7" height="55"/><rect x="436" y="545" width="7" height="55"/>
+      <rect x="770" y="620" width="7" height="40"/><rect x="796" y="620" width="7" height="40"/><rect x="822" y="620" width="7" height="40"/>
+      <rect x="1250" y="535" width="7" height="40"/><rect x="1274" y="535" width="7" height="40"/>
+    </g>
+  </g>
+  <!-- Warm lit windows and clock face -->
+  <g fill="#ffd166" opacity="0.62">
+    <rect x="185" y="632" width="8" height="10"/><rect x="205" y="632" width="8" height="10"/>
+    <rect x="425" y="525" width="9" height="12"/><rect x="445" y="555" width="9" height="12"/>
+    <rect x="655" y="555" width="8" height="10"/><rect x="675" y="585" width="8" height="10"/>
+    <rect x="900" y="590" width="8" height="10"/><rect x="1140" y="610" width="8" height="10"/>
+    <rect x="1255" y="545" width="8" height="10"/><rect x="1485" y="585" width="8" height="10"/>
+  </g>
+  <circle cx="435" cy="440" r="11" fill="#ffd166" opacity="0.7"/>
+  <path d="M435 440V433M435 440L441 443" stroke="#0a1b33" stroke-width="2"/>
+  <g stroke="#f59e0b" stroke-opacity="0.55" stroke-width="3" fill="none" filter="url(#glow)">
+    <path d="M435 350V370M1260 402V420M800 480V500"/>
+    <path class="flow" d="M435 350V410" stroke="#ffe08a"/>
+    <path class="flow slow" d="M1260 402V460" stroke="#34d399"/>
+    <path d="M1500 475V500" stroke="#38bdf8" stroke-opacity="0.5"/>
+  </g>
+  <!-- Transmission pylons and glowing campus power lines -->
+  <g stroke="#7c96b8" stroke-opacity="0.55" fill="none" stroke-width="3">
+    <path d="M90 900 L120 430 L150 900 M100 720H140 M108 620H132 M114 530H126 M120 430V370 M96 470L144 470 M104 560L136 560"/>
+    <path d="M1450 900 L1480 430 L1510 900 M1460 720H1500 M1468 620H1492 M1474 530H1486 M1480 430V370 M1456 470L1504 470 M1464 560L1496 560"/>
+  </g>
+  <g fill="none" stroke="#fbbf24" stroke-opacity="0.5" stroke-width="2.2" filter="url(#glow)">
+    <path d="M120 400 Q440 520 800 450 T1480 400"/>
+    <path d="M120 470 Q440 590 800 520 T1480 470"/>
+    <path d="M120 560 Q440 680 800 610 T1480 560"/>
+    <path class="flow" d="M120 400 Q440 520 800 450 T1480 400" stroke="#ffe08a" stroke-width="3" stroke-dasharray="18 160"/>
+    <path class="flow slow" d="M120 560 Q440 680 800 610 T1480 560" stroke="#34d399" stroke-width="2.5" stroke-dasharray="12 180"/>
+  </g>
+  <rect y="670" width="1600" height="230" fill="url(#ground)" opacity="0.78"/>
+  <rect y="780" width="1600" height="120" fill="url(#lotus)" opacity="0.7"/>
+  <!-- Rising electric embers -->
+  <g fill="#ffd28a" opacity="0.6">
+    <circle class="ember" cx="260" cy="180" r="3"/><circle class="ember b" cx="740" cy="140" r="2.5"/>
+    <circle class="ember c" cx="1180" cy="200" r="3.5"/><circle class="ember" cx="1510" cy="260" r="2"/>
+    <circle class="ember b" cx="440" cy="320" r="2.5"/>
+  </g>
+</svg>

@@ -2,38 +2,68 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ENERWISE">
 <title>ENERWISE – Smart Campus Electricity Monitoring</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon-192.png">
 <link rel="stylesheet" href="css/style.css">
+<script>try{if(!sessionStorage.getItem("enerwise.token"))location.replace("login.html")}catch(e){location.replace("login.html")}</script>
 </head>
 <body>
-<aside id="side">
-  <div class="brand"><span>⚡</span> ENERWISE</div>
-  <nav>
-    <a href="#dashboard">▦ Dashboard</a>
-    <a href="#add">＋ Add reading</a>
-    <a href="#buildings">🏢 Buildings</a>
-    <a href="#analytics">📈 Analytics</a>
-    <a href="#history">🕘 History</a>
-    <a href="#insights">💡 Wastage </a>
-    <a href="#reports">📄 Reports</a>
-    <a href="#settings">⚙ Settings</a>
+<img class="scene" src="images/campus-grid.svg" alt="" aria-hidden="true">
+
+<header id="side">
+  <a class="brand" href="#dashboard"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 13h7l-1 9 10-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> ENERWISE</a>
+  <nav id="nav">
+    <a href="#dashboard">Dashboard</a>
+    <a href="#add">Add reading</a>
+    <a href="#buildings">Buildings</a>
+    <a href="#analytics">Analytics</a>
+    <a href="#history">History</a>
+    <a href="#insights">Wastage</a>
+    <a href="#switchoff">Switch-off check</a>
+    <a href="#reports">Reports</a>
+    <a href="#settings">Settings</a>
   </nav>
-  <p>Readings are typed in by users. No physical meters are connected.</p>
-</aside>
+  <div class="side-badge" aria-hidden="true"><span class="sun-dot"></span>Grid Dispatch Console</div>
+</header>
+
 <main>
-  <header>
-    <button id="menu" aria-label="Open menu">☰</button>
+  <header class="page-head">
+    <div class="head-left">
+      <button id="menu" aria-label="Toggle navigation" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h13M3 18h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <a class="brand" href="#dashboard"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 13h7l-1 9 10-12h-7l1-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span> ENERWISE</a>
+      <span class="grid-badge" aria-hidden="true"><i></i>Campus Grid · India</span>
+    </div>
     <h1 id="title">Dashboard</h1>
     <span id="demo" class="tag">Includes demonstration data</span>
+    <span id="cloudStatus" class="tag soft">Connecting to SQLite…</span>
+    <a id="login" class="btn" href="login.html">Admin sign in</a>
+    <button id="logout" class="btn alt" hidden>Sign out</button>
+    <div class="power-line" aria-hidden="true"></div>
   </header>
 
   <section id="dashboard">
     <div class="cards" id="stats"></div>
     <div class="panel"><h2>Consumption, last 14 days (kWh)</h2><div class="chart"><canvas id="cDash"></canvas></div></div>
+    <h2>Campus status today</h2><div class="cards" id="campus"></div>
+    <div class="panel calm"><h2>Cost and CO₂ estimate <span class="tag soft">Estimate</span></h2>
+      <p class="note">Based on recorded consumption with your saved tariff and CO₂ factor. <a href="#settings">Edit tariff and CO₂ factor</a></p>
+      <div class="cards" id="costCo2"></div></div>
     <h2>Energy-saving insights</h2><div id="dtips"></div>
-    <div class="panel"><h2>Building statistics, last 30 days</h2><div class="scroll" id="dstats"></div></div>
-    <div class="panel"><h2>Recent readings</h2><div class="scroll" id="recent"></div></div>
+    <div class="panel calm"><h2>Building statistics, last 30 days</h2><div class="scroll" id="dstats"></div></div>
+    <div class="panel calm"><h2>Next month forecast per building <span class="tag soft">Estimate · moving average</span></h2>
+      <p class="note">Estimated from a 7-day moving average of recorded daily readings in the last 30 days, scaled to the number of days next month. This is an estimate, not a meter reading.</p>
+      <div class="scroll" id="forecast"></div></div>
+    <div class="panel calm"><h2>Reduction leaderboard (last 30 vs previous 30 days)</h2>
+      <p class="note">Buildings with at least two readings in both 30-day periods and a positive previous total are ranked; others are skipped.</p>
+      <div class="scroll" id="leaderboard"></div></div>
+    <div class="panel calm"><h2>Recent readings</h2><div class="scroll" id="recent"></div></div>
   </section>
 
   <section id="add">
@@ -51,20 +81,27 @@
   <section id="buildings">
     <form id="bform" class="panel filters" novalidate><input id="bName" placeholder="Building name" aria-label="Building name" maxlength="40"><input id="bInfo" placeholder="Details, e.g. 12 classrooms" aria-label="Details"><button class="btn" id="bSave">Add building</button><button type="reset" class="btn alt" id="bCancel">Cancel</button></form>
     <div class="cards" id="blist"></div>
-    <div class="panel" id="detail"></div>
+    <div class="panel calm" id="detail"></div>
     <div class="panel"><h2>Building comparison, last 30 days</h2><div class="chart"><canvas id="cComp"></canvas></div></div>
   </section>
 
   <section id="analytics">
-    <div class="panel filters"><label>From<input id="aFrom" type="date"></label><label>To<input id="aTo" type="date"></label></div>
+    <div class="panel filters"><label>From<input id="aFrom" type="date"></label><label>To<input id="aTo" type="date"></label>
+      <div class="range" role="group" aria-label="Quick date ranges">
+        <button type="button" class="btn alt" data-range="7">7 days</button>
+        <button type="button" class="btn alt" data-range="30">30 days</button>
+        <button type="button" class="btn alt" data-range="90">90 days</button>
+      </div>
+    </div>
     <div class="panel"><h2>Daily consumption</h2><div class="chart"><canvas id="cDay"></canvas></div></div>
     <div class="panel"><h2>Weekly consumption (week starting)</h2><div class="chart"><canvas id="cWeek"></canvas></div></div>
     <div class="panel"><h2>Monthly consumption</h2><div class="chart"><canvas id="cMonth"></canvas></div></div>
     <div class="panel"><h2>Building comparison</h2><div class="chart"><canvas id="cShare"></canvas></div></div>
+    <div class="panel"><h2>Building share</h2><div class="chart"><canvas id="cDist"></canvas></div></div>
   </section>
 
   <section id="history">
-    <div class="panel">
+    <div class="panel calm">
       <div class="filters">
         <input id="q" type="search" placeholder="Search building or date" aria-label="Search">
         <select id="sB" aria-label="Building"></select>
@@ -81,10 +118,35 @@
     <div id="tips"></div>
   </section>
 
+  <section id="switchoff">
+    <form id="oform" class="panel" novalidate>
+      <h2>Room switch-off check</h2>
+      <div class="formgrid">
+        <label>Building<select id="oB"><option value="">Select building</option></select></label>
+        <label>Room<select id="oR"><option value="">Select room</option></select></label>
+        <label>Add a room<input id="newRoom" maxlength="60" placeholder="New room name"></label>
+        <button type="button" class="btn alt align" id="addRoom">Add room</button>
+        <label>Date<input id="oD" type="date"></label>
+        <label>Lights left ON<input id="oL" type="number" min="0" step="1"></label>
+        <label>Fans left ON<input id="oF" type="number" min="0" step="1"></label>
+        <label>Hours left ON<input id="oH" type="number" min="0.01" max="24" step="any"></label>
+        <label>Assigned person<input id="oP" maxlength="60" placeholder="Name"></label>
+        <label>Status<select id="oS"><option value="Pending">Pending</option><option value="Fixed">Fixed</option></select></label>
+      </div>
+      <p id="oError" role="alert"></p>
+      <button class="btn" id="oSave">Add entry</button>
+      <button type="button" class="btn alt" id="oCancel">Cancel</button>
+    </form>
+    <div class="panel calm">
+      <div class="filters"><label>Status<select id="oFilter"><option value="">All</option><option value="Pending">Pending</option><option value="Fixed">Fixed</option></select></label></div>
+      <div class="scroll tall" id="oTable"></div>
+    </div>
+  </section>
+
   <section id="reports">
     <div class="panel filters"><label>From<input id="rFrom" type="date"></label><label>To<input id="rTo" type="date"></label><button class="btn" id="csv">Export CSV</button></div>
-    <div class="panel"><h2>Building-wise report</h2><div class="scroll" id="rB"></div></div>
-    <div class="panel"><h2>Monthly summary</h2><div class="scroll" id="rM"></div></div>
+    <div class="panel calm"><h2>Building-wise report</h2><div class="scroll" id="rB"></div></div>
+    <div class="panel calm"><h2>Monthly summary</h2><div class="scroll" id="rM"></div></div>
   </section>
 
   <section id="settings">
@@ -96,16 +158,31 @@
       <label><input id="motion" type="checkbox"> Animations</label>
       <button class="btn">Save settings</button>
     </form>
+    <form id="eform" class="panel">
+      <h2>Wasted energy estimates</h2>
+      <p class="note">Wattages are estimates (default 20 W per light, 75 W per fan). Edit them to match your campus; saved values are kept.</p>
+      <label>Light wattage (W, estimate)<input id="light" type="number" min="0.01" step="any" value="20" required></label>
+      <label>Fan wattage (W, estimate)<input id="fan" type="number" min="0.01" step="any" value="75" required></label>
+      <label>Tariff (₹ per kWh)<input id="tariff" type="number" min="0.01" step="any" value="8" required></label>
+      <label>CO₂ factor (kg per kWh, estimate)<input id="co2" type="number" min="0" step="any" value="0.71" required></label>
+      <p class="note">Default CO₂ factor is 0.71 kg per kWh; edit it to match your local grid.</p>
+      <button class="btn">Save energy settings</button>
+    </form>
     <div class="panel"><h2>Building information</h2><a class="btn" href="#buildings">Manage buildings</a></div>
     <div class="panel"><h2>Demonstration data</h2>
       <button class="btn alt" id="sample">Restore sample data</button>
       <button class="btn danger" id="wipe">Delete all readings</button>
+      <button class="btn alt" id="demoAdd">Add demo spikes and switch-off entries</button>
+      <button class="btn danger" id="demoRemove">Remove demo records</button>
     </div>
   </section>
 </main>
+<dialog id="detailBox"><div id="dbody"></div><p><button class="btn alt" id="detailClose">Close</button></p></dialog>
 <div id="toast" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/chart.umd.min.js"></script>
 <script src="js/script.js"></script>
-<script src="switchoff.js"></script>
+<script src="js/switchoff.js"></script>
+<script src="js/api.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

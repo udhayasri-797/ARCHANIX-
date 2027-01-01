@@ -17,4 +17,7 @@ CREATE TABLE IF NOT EXISTS energy_settings (id INTEGER PRIMARY KEY CHECK(id = 1)
   fan REAL NOT NULL DEFAULT 75 CHECK(fan > 0), tariff REAL NOT NULL DEFAULT 8 CHECK(tariff > 0), updated_at TEXT);
 INSERT OR IGNORE INTO energy_settings (id) VALUES (1);
 `);
+// Add CO2 emission factor to existing databases without touching saved settings.
+if (!db.prepare("PRAGMA table_info(energy_settings)").all().some(c => c.name === "co2"))
+  db.exec("ALTER TABLE energy_settings ADD COLUMN co2 REAL NOT NULL DEFAULT 0.71 CHECK(co2 >= 0);");
 module.exports = db;

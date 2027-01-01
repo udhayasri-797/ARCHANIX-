@@ -10,10 +10,10 @@ function readSafe(key, fallback, ok) {
 }
 const isObj = v => v && typeof v === "object" && !Array.isArray(v);
 let issues = readSafe(OFF, [], Array.isArray).filter(isObj);
-let energy = { fan: 75, light: 20, tariff: 8, ...readSafe(ENERGY, {}, isObj) };
+let energy = { fan: 75, light: 20, tariff: 8, co2: 0.71, ...readSafe(ENERGY, {}, isObj) };
 let extraRooms = readSafe(ROOMKEY, {}, isObj);
 let editId = null;
-const store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { toast("Could not save in this browser."); return false; } };
+let store = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { toast("Could not save in this browser."); return false; } };
 
 const kwh = i => (i.lights * energy.light + i.fans * energy.fan) * i.hours / 1000;
 const rupees = i => kwh(i) * energy.tariff;
@@ -52,11 +52,19 @@ function extras(view) {
     $("oB").value = b; fillRooms(); $("oR").value = r;
     $("oTable").innerHTML = issueTable();
   }
-  if (view === "settings") ["fan", "light", "tariff"].forEach(k => $(k).value = energy[k]);
+  if (view === "settings") ["fan", "light", "tariff", "co2"].forEach(k => $(k).value = energy[k] ?? (k === "co2" ? 0.71 : ""));
 }
 function renamed(from, to) {
+  if (!from || from === to) return;
   issues.forEach(i => { if (i.building === from) i.building = to; });
-  extraRooms[to] = roomsOf(from);
+  const rooms = roomsOf(from);
+  extraRooms[to] = [...new Set([...(extraRooms[to] || []), ...rooms])];
+  delete extraRooms[from];
+  store(OFF, issues); store(ROOMKEY, extraRooms);
+}
+function removed(name) {
+  issues = issues.filter(i => i.building !== name);
+  delete extraRooms[name];
   store(OFF, issues); store(ROOMKEY, extraRooms);
 }
 
@@ -110,14 +118,15 @@ $("oform").onsubmit = e => {
   Object.assign(i, { lights: +i.lights, fans: +i.fans, hours: +i.hours });
   const old = issues.find(x => x.id === editId);
   if (old) Object.assign(old, i);
-  else issues.push({ id: "o" + Date.now(), ...i, isDemo: false });
+  else issues.push({ id: "o" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), ...i, isDemo: false });
   if (store(OFF, issues)) toast("Entry saved.");
   resetForm(); render();
 };
 $("eform").onsubmit = e => {
   e.preventDefault();
-  const next = { fan: +$("fan").value, light: +$("light").value, tariff: +$("tariff").value };
-  if (!Object.values(next).every(x => x > 0 && Number.isFinite(x))) return toast("Wattage and tariff must be positive numbers.");
+  const next = { fan: +$("fan").value, light: +$("light").value, tariff: +$("tariff").value, co2: +$("co2").value };
+  if (![next.fan, next.light, next.tariff].every(x => x > 0 && Number.isFinite(x)) || !(next.co2 >= 0 && Number.isFinite(next.co2)))
+    return toast("Wattages and tariff must be positive; CO₂ factor cannot be negative.");
   energy = next;
   if (store(ENERGY, energy)) toast("Energy settings saved.");
 };
@@ -140,7 +149,7 @@ document.addEventListener("click", e => {
       return;
     }
     if (b.dataset.so === "fix") i.status = "Fixed";
-    else if (confirm("Delete this entry?")) issues = issues.filter(x => x !== i);
+    else if (b.dataset.so === "delete" && confirm(`Delete the ${i.room} switch-off entry for ${i.date}? This cannot be undone.`)) issues = issues.filter(x => x !== i);
     else return;
     if (editId === i.id) resetForm();
     store(OFF, issues); render();
@@ -154,6 +163,7 @@ document.addEventListener("click", e => {
     $("detailBox").showModal();
   }
 });
+$("detailClose").onclick = () => $("detailBox").close();
 $("oD").value = daysAgo(0);
 $("oD").max = daysAgo(0);
 if (!localStorage.getItem(DEMOKEY)) addDemo();

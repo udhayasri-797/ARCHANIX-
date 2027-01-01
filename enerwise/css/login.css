@@ -1,0 +1,80 @@
+/* Administrator login — high-voltage campus electricity-grid gate */
+body{display:grid;place-items:center;padding:20px;min-height:100vh;min-height:100dvh;isolation:isolate}
+.storm{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;pointer-events:none;opacity:.92;mix-blend-mode:screen}
+main.login-card{position:relative;overflow:hidden;width:min(100%,440px);padding:26px 30px 24px;max-width:none;margin:0;
+  border:1px solid rgba(251,191,36,.42);border-radius:16px;backdrop-filter:blur(18px);
+  background-image:
+    radial-gradient(circle at 12px 12px,#fbbf2466 0 2px,transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) 12px,#fbbf2466 0 2px,transparent 3px),
+    radial-gradient(circle at 12px calc(100% - 12px),#fbbf2466 0 2px,transparent 3px),
+    radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#fbbf2466 0 2px,transparent 3px),
+    linear-gradient(160deg,rgba(13,34,62,.94),rgba(5,14,30,.92));
+  box-shadow:0 24px 70px #000b,0 0 55px #fbbf2426,0 0 110px #fb71851c,inset 0 1px 0 #ffffff1c;
+  animation:chargeIn .45s ease-out;transition:border-color .2s,box-shadow .2s}
+main.login-card:focus-within{border-color:rgba(251,191,36,.8);box-shadow:0 24px 70px #000b,0 0 70px #fbbf2444,0 0 130px #fb718533,inset 0 1px 0 #ffffff1c}
+@keyframes chargeIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
+main.login-card::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;z-index:1;
+  background:linear-gradient(90deg,var(--rose),var(--amber) 45%,var(--em) 90%,transparent)}
+main.login-card::after{content:"";position:absolute;top:-34px;right:-34px;width:180px;height:180px;pointer-events:none;opacity:.18;
+  background:repeating-radial-gradient(circle at 0 100%,transparent 0 14px,rgba(251,191,36,.55) 14px 15px)}
+main.login-card>*{position:relative;z-index:1}
+.voltage{display:flex;align-items:center;gap:8px;font:800 10px/1 var(--meter);letter-spacing:.12em;color:#ffd79a;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid rgba(251,191,36,.24)}
+.voltage i{margin-left:auto;font-style:normal;color:#7dd3fc;letter-spacing:.06em;white-space:nowrap}
+.live{width:8px;height:8px;border-radius:50%;flex:0 0 8px;background:var(--em);box-shadow:0 0 10px var(--em);animation:beacon 1.8s ease-in-out infinite}
+.brand{font-size:24px}
+.brand span{width:36px;height:36px}
+.brand span svg{width:22px;height:22px}
+.sub{color:var(--mute);font-size:13px;margin:5px 0 20px}
+main.login-card h1{font-size:22px;margin-bottom:8px;text-shadow:none}
+main.login-card h1::before{width:4px;height:20px;margin-right:10px;vertical-align:-3px}
+.hint{font-size:13px;color:var(--mute);margin-bottom:14px}
+/* Live grid charge gauge — responds to password length */
+.charge{display:flex;gap:4px;height:9px;margin:2px 0 6px}
+.charge i{flex:1;border-radius:2px;background:rgba(148,180,219,.16);box-shadow:inset 0 0 0 1px rgba(148,180,219,.08);transition:background .18s,box-shadow .18s}
+.charge i.lit{background:linear-gradient(180deg,#fde68a,#f59e0b);box-shadow:0 0 9px #fbbf2488}
+.charge i.lit:nth-child(-n+4){background:linear-gradient(180deg,#a7f3d0,#34d399);box-shadow:0 0 9px #34d39988}
+.charge i.lit:nth-child(n+7){background:linear-gradient(180deg,#fecdd3,#fb7185);box-shadow:0 0 10px #fb718588}
+.charge-label{font:700 9px/1 var(--meter);letter-spacing:.14em;color:#7f98b8;margin-bottom:18px;text-align:right}
+main.login-card label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#bfd3ed;margin-bottom:14px}
+main.login-card input{background:rgba(4,13,28,.85);border:1px solid rgba(125,211,252,.24);border-radius:10px;
+  padding:12px 14px;font:15px/1.4 var(--meter);color:#fff;box-shadow:inset 0 2px 10px #0007}
+main.login-card input::placeholder{font-family:"Segoe UI",system-ui,sans-serif;letter-spacing:0;color:#6d85a6}
+main.login-card input:focus{border-color:var(--amber);box-shadow:0 0 0 3px #fbbf242b,0 0 18px #fbbf2433,inset 0 2px 10px #0007}
+#password{letter-spacing:.18em}
+/* Outline eye toggle inside password inputs */
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{padding-right:46px}
+.pw-eye{position:absolute;right:6px;top:0;bottom:0;width:36px;display:grid;place-items:center;
+  background:none;border:0;color:#8ea9cc;cursor:pointer;border-radius:8px;transition:color .15s,background .15s}
+.pw-eye:hover,.pw-eye:focus-visible{color:var(--amber);background:rgba(251,191,36,.12)}
+.pw-eye svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pw-eye .eye-off{display:none}
+.pw-eye[aria-pressed="true"] .eye-open{display:none}
+.pw-eye[aria-pressed="true"] .eye-off{display:block}
+#loginError{color:#fda4af;min-height:22px;margin:2px 0 10px;font-size:13px}
+/* Breaker-engage button with a sliding current sweep */
+#loginSubmit{position:relative;overflow:hidden;width:100%;margin-bottom:10px;padding:13px 16px;
+  background:linear-gradient(110deg,#ffe9a8,#fbbf24 40%,#fb7185);color:#06182e;
+  border:1px solid #fff3c488;border-radius:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+  box-shadow:0 6px 22px #f59e0b44,0 0 28px #fb718533}
+#loginSubmit::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:35%;
+  background:linear-gradient(100deg,transparent,#fff9db,transparent);transform:skewX(-20deg);transition:left .45s}
+#loginSubmit:hover::after{left:110%}
+#loginSubmit:hover{box-shadow:0 8px 30px #fbbf2466,0 0 40px #fb718544}
+#loginSubmit:disabled{opacity:.6;cursor:wait}
+.status{color:var(--amber);font-size:13px;min-height:18px;margin-top:12px;text-align:center}
+.foot{color:var(--mute);font-size:12px;margin-top:16px;text-align:center;border-top:1px solid rgba(251,191,36,.2);padding-top:14px;letter-spacing:.04em}
+@media(max-width:480px){
+  body{padding:12px}
+  main.login-card{padding:22px 18px 18px;border-radius:14px}
+  .voltage{font-size:9px;letter-spacing:.08em}
+  .voltage i{display:none}
+  .brand{font-size:21px}
+  .brand span{width:32px;height:32px}
+  .brand span svg{width:19px;height:19px}
+  main.login-card h1{font-size:20px}
+  #loginSubmit{min-height:50px}
+  .foot{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.live{animation:none}main.login-card{animation:none}#loginSubmit::after{display:none}}

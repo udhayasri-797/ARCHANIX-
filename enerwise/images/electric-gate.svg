@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <style>
+    .arc{stroke-dasharray:420;stroke-dashoffset:420;animation:strike 5.5s ease-in-out infinite}
+    .arc.a2{animation-delay:-1.8s}.arc.a3{animation-delay:-3.4s}
+    .pulse{animation:glow 3s ease-in-out infinite}.pulse.b{animation-delay:-1.5s}
+    .ring{animation:ripple 6s ease-out infinite;transform-origin:800px 450px}
+    .ring.b{animation-delay:-3s}
+    .spark{animation:spark 4s ease-in-out infinite}.spark.b{animation-delay:-1.3s}.spark.c{animation-delay:-2.6s}
+    @keyframes strike{0%,65%{stroke-dashoffset:420}72%{stroke-dashoffset:0}78%{stroke-dashoffset:0}86%,100%{stroke-dashoffset:-420}}
+    @keyframes glow{50%{opacity:.35}}
+    @keyframes ripple{0%{transform:scale(.75);opacity:.55}100%{transform:scale(1.5);opacity:0}}
+    @keyframes spark{0%,100%{opacity:0}40%{opacity:.9}60%{opacity:.2}}
+    @media(prefers-reduced-motion:reduce){.arc,.pulse,.ring,.spark{animation:none}}
+  </style>
+  <defs>
+    <radialGradient id="plasma"><stop offset="0" stop-color="#fff0b8" stop-opacity="0.5"/><stop offset="0.28" stop-color="#fbbf24" stop-opacity="0.3"/><stop offset="0.62" stop-color="#fb7185" stop-opacity="0.14"/><stop offset="1" stop-color="#fb7185" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="0.45" stop-color="#fbbf24"/><stop offset="1" stop-color="#fb7185"/></linearGradient>
+    <filter id="arcGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M60 0H0V60" fill="none" stroke="#7dd3fc" stroke-opacity="0.07" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1.5" fill="#fbbf24" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <!-- Plasma core behind the access panel -->
+  <circle cx="800" cy="450" r="420" fill="url(#plasma)"/>
+  <g fill="none" stroke="#fbbf24" stroke-opacity="0.3">
+    <circle class="ring" cx="800" cy="450" r="240" stroke-width="2"/>
+    <circle class="ring b" cx="800" cy="450" r="300" stroke="#38bdf8" stroke-width="1.5"/>
+    <circle cx="800" cy="450" r="355" stroke-opacity="0.16" stroke-dasharray="4 14" stroke-width="2"/>
+  </g>
+  <!-- Transmission towers framing the gate -->
+  <g stroke="#7c96b8" stroke-opacity="0.45" fill="none" stroke-width="3">
+    <path d="M70 900 L120 210 L170 900 M88 680H152 M96 560H144 M104 440H136 M112 320H128 M120 210V130 M80 380H160 M90 490H150"/>
+    <path d="M1430 900 L1480 210 L1530 900 M1448 680H1512 M1456 560H1504 M1464 440H1496 M1472 320H1488 M1480 210V130 M1440 380H1520 M1450 490H1510"/>
+  </g>
+  <!-- Animated high-voltage arcs -->
+  <g fill="none" stroke="url(#bolt)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#arcGlow)">
+    <path class="arc" d="M120 180 L260 260 L220 330 L400 360 L365 430 L540 450"/>
+    <path class="arc a2" d="M1480 180 L1340 250 L1385 320 L1200 355 L1235 430 L1060 450"/>
+    <path class="arc a3" d="M120 490 L280 520 L250 590 L440 610 L410 680 L600 650"/>
+    <path class="arc a2" d="M1480 490 L1320 520 L1350 590 L1160 610 L1190 680 L1000 650"/>
+  </g>
+  <g fill="none" stroke="#38bdf8" stroke-opacity="0.32" stroke-width="1.5" filter="url(#arcGlow)">
+    <path class="pulse" d="M120 250 Q800 120 1480 250"/>
+    <path class="pulse b" d="M120 760 Q800 880 1480 760"/>
+  </g>
+  <!-- Electric sparks -->
+  <g fill="#ffe08a" filter="url(#arcGlow)">
+    <circle class="spark" cx="400" cy="360" r="3"/><circle class="spark b" cx="540" cy="450" r="2.5"/>
+    <circle class="spark c" cx="1200" cy="355" r="3"/><circle class="spark" cx="1060" cy="450" r="2.5"/>
+    <circle class="spark b" cx="440" cy="610" r="2"/><circle class="spark c" cx="1160" cy="610" r="2"/>
+  </g>
+</svg>
